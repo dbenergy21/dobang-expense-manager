@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>도방 입출금관리 시스템</title>
+    <link rel="stylesheet" href="independent_account_styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <header class="header">
+            <h1>🏢 도방 입출금관리 시스템</h1>
+        </header>
+
+        <main class="main-content">
+            <!-- 메인 탭 네비게이션 -->
+            <nav class="main-tab-nav">
+                <button class="main-tab-btn active" data-section="unpaid-bills-section">미지급금 관리 (통합)</button>
+                <button class="main-tab-btn" data-section="account-management-section">통장별 관리</button>
+            </nav>
+
+            <!-- 미지급금 관리 섹션 (통합) -->
+            <section id="unpaid-bills-section" class="content-section active">
+                <div class="section-header">
+                    <h2>📋 미지급금 관리 (통합)</h2>
+                    <p class="section-description">도방에너지와 도방육종의 미지급금을 통합으로 관리합니다.</p>
+                </div>
+                
+                <!-- 미지급금 추가 폼 -->
+                <div class="input-form">
+                    <h3>미지급금 추가</h3>
+                    <form id="unpaidBillForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="company">회사 구분</label>
+                                <select id="company" name="company" required>
+                                    <option value="">선택하세요</option>
+                                    <option value="도방에너지">도방에너지</option>
+                                    <option value="도방육종">도방육종</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="vendor">업체명</label>
+                                <input type="text" id="vendor" name="vendor" placeholder="예: 한전" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">내용</label>
+                                <input type="text" id="description" name="description" placeholder="예: 전기료 12월분" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount">금액</label>
+                                <input type="number" id="amount" name="amount" placeholder="0" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dueDate">지급예정일</label>
+                                <input type="date" id="dueDate" name="dueDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="priority">우선순위</label>
+                                <select id="priority" name="priority">
+                                    <option value="NORMAL">보통</option>
+                                    <option value="HIGH">높음</option>
+                                    <option value="LOW">낮음</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">미지급금 추가</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 미지급금 목록 -->
+                <div class="data-section">
+                    <div class="section-header-row">
+                        <h3>미지급금 목록</h3>
+                        <div class="filter-options">
+                            <button class="filter-btn active" data-filter="ALL">전체</button>
+                            <button class="filter-btn" data-filter="도방에너지">도방에너지</button>
+                            <button class="filter-btn" data-filter="도방육종">도방육종</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <div id="unpaidBillsTable"></div>
+                    </div>
+                        <!-- JavaScript에서 동적으로 추가 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 통장별 관리 섹션 -->
+            <section id="account-management-section" class="content-section">
+                <div class="section-header">
+                    <h2>💳 통장별 관리</h2>
+                    <p class="section-description">통장을 선택하여 해당 통장의 입금예정/출금예정/고정입출금/예정표를 독립적으로 관리합니다.</p>
+                </div>
+
+                <!-- 통장 선택기 -->
+                <div class="account-selector-section">
+                    <h3>관리할 통장 선택</h3>
+                    <div class="account-cards">
+                        <div class="account-card" data-account="DBE_CN">
+                            <div class="account-info">
+                                <h4>도방에너지</h4>
+                                <h5>창녕지점 통장</h5>
+                                <p>경남은행 • 일반통장</p>
+                            </div>
+                            <div class="account-balance">
+                                <span class="balance-label">현재 잔액</span>
+                                <span class="balance-amount" id="balance_DBE_CN">0원</span>
+                            </div>
+                        </div>
+
+                        <div class="account-card" data-account="DBE_GA">
+                            <div class="account-info">
+                                <h4>도방에너지</h4>
+                                <h5>가음정동지점 통장</h5>
+                                <p>경남은행 • 일반통장</p>
+                            </div>
+                            <div class="account-balance">
+                                <span class="balance-label">현재 잔액</span>
+                                <span class="balance-amount" id="balance_DBE_GA">0원</span>
+                            </div>
+                        </div>
+
+                        <div class="account-card" data-account="DBS_MAIN">
+                            <div class="account-info">
+                                <h4>도방육종</h4>
+                                <h5>마이너스 통장</h5>
+                                <p>경남은행 • 마이너스 통장</p>
+                            </div>
+                            <div class="account-balance">
+                                <span class="balance-label">현재 잔액</span>
+                                <span class="balance-amount negative" id="balance_DBS_MAIN">0원</span>
+                                <span class="credit-info">한도: 250,000,000원</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 선택된 통장 관리 영역 -->
+                <div id="selectedAccountManagement" class="selected-account-section" style="display: none;">
+                    <!-- 선택된 통장 정보 -->
+                    <div class="selected-account-header">
+                        <div class="account-title">
+                            <h3 id="selectedAccountTitle">통장명</h3>
+                            <div class="account-summary">
+                                <div class="balance-info">
+                                    <span class="label">현재 잔액:</span>
+                                    <span id="currentBalance" class="amount">0원</span>
+                                </div>
+                                <div class="available-info" id="availableInfo" style="display: none;">
+                                    <span class="label">사용가능:</span>
+                                    <span id="availableBalance" class="amount">0원</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="balance-input">
+                            <label for="balanceInput">잔액 수정:</label>
+                            <input type="number" id="balanceInput" placeholder="현재 잔액 입력">
+                            <button onclick="updateAccountBalance()" class="btn btn-sm">적용</button>
+                        </div>
+                    </div>
+
+                    <!-- 하부 관리 탭 -->
+                    <nav class="sub-tab-nav">
+                        <button class="sub-tab-btn active" data-subtab="income-schedule">입금예정 관리</button>
+                        <button class="sub-tab-btn" data-subtab="expense-schedule">출금예정 관리</button>
+                        <button class="sub-tab-btn" data-subtab="fixed-transactions">고정 입출금</button>
+                        <button class="sub-tab-btn" data-subtab="schedule-table">지출입금 예정표</button>
+                    </nav>
+
+                    <!-- 입금예정 관리 -->
+                    <div id="income-schedule" class="sub-section active">
+                        <h4>💰 입금예정 관리</h4>
+                        
+                        <!-- 입금예정 추가 폼 -->
+                        <div class="input-form">
+                            <form id="incomeScheduleForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="incomeClient">고객명</label>
+                                        <input type="text" id="incomeClient" name="client" placeholder="예: ABC건설" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incomeDescription">내용</label>
+                                        <input type="text" id="incomeDescription" name="description" placeholder="예: 공사대금" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incomeAmount">금액</label>
+                                        <input type="number" id="incomeAmount" name="amount" placeholder="0" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="incomeDate">입금예정일</label>
+                                        <input type="date" id="incomeDate" name="date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incomeNotes">메모</label>
+                                        <input type="text" id="incomeNotes" name="notes" placeholder="메모 입력">
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary">입금예정 추가</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- 입금예정 목록 -->
+                        <div class="data-section">
+                            <h5>입금예정 목록</h5>
+                            <div id="incomeScheduleTable">
+                                <!-- JavaScript에서 동적으로 추가 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 출금예정 관리 -->
+                    <div id="expense-schedule" class="sub-section">
+                        <h4>💸 출금예정 관리</h4>
+                        
+                        <!-- 출금예정 추가 폼 -->
+                        <div class="input-form">
+                            <form id="expenseScheduleForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="expenseVendor">업체명</label>
+                                        <input type="text" id="expenseVendor" name="vendor" placeholder="예: 한전" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseDescription">내용</label>
+                                        <input type="text" id="expenseDescription" name="description" placeholder="예: 전기료" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseAmount">금액</label>
+                                        <input type="number" id="expenseAmount" name="amount" placeholder="0" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="expenseDate">출금예정일</label>
+                                        <input type="date" id="expenseDate" name="date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseMethod">결제방법</label>
+                                        <select id="expenseMethod" name="method">
+                                            <option value="계좌이체">계좌이체</option>
+                                            <option value="현금">현금</option>
+                                            <option value="카드">카드</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseNotes">메모</label>
+                                        <input type="text" id="expenseNotes" name="notes" placeholder="메모 입력">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary">출금예정 추가</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- 출금예정 목록 -->
+                        <div class="data-section">
+                            <h5>출금예정 목록</h5>
+                            <div id="expenseScheduleTable">
+                                <!-- JavaScript에서 동적으로 추가 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 고정 입출금 -->
+                    <div id="fixed-transactions" class="sub-section">
+                        <h4>🔄 고정 입출금</h4>
+                        
+                        <div class="fixed-transactions-container">
+                            <!-- 고정 입금 -->
+                            <div class="fixed-income-section">
+                                <h5>고정 입금</h5>
+                                <div class="input-form">
+                                    <form id="fixedIncomeForm">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="fixedIncomeClient">고객명</label>
+                                                <input type="text" id="fixedIncomeClient" name="client" placeholder="예: 정기 임대료" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="fixedIncomeAmount">금액</label>
+                                                <input type="number" id="fixedIncomeAmount" name="amount" placeholder="0" min="0" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="fixedIncomeDay">매월 입금일</label>
+                                                <select id="fixedIncomeDay" name="day" required>
+                                                    <option value="">선택</option>
+                                                    <!-- JavaScript에서 1-31일 생성 -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn-primary">고정입금 추가</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div id="fixedIncomeTable"></div>
+                            </div>
+
+                            <!-- 고정 출금 -->
+                            <div class="fixed-expense-section">
+                                <h5>고정 출금</h5>
+                                <div class="input-form">
+                                    <form id="fixedExpenseForm">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="fixedExpenseVendor">업체명</label>
+                                                <input type="text" id="fixedExpenseVendor" name="vendor" placeholder="예: 통신비" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="fixedExpenseAmount">금액</label>
+                                                <input type="number" id="fixedExpenseAmount" name="amount" placeholder="0" min="0" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="fixedExpenseDay">매월 출금일</label>
+                                                <select id="fixedExpenseDay" name="day" required>
+                                                    <option value="">선택</option>
+                                                    <!-- JavaScript에서 1-31일 생성 -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn-primary">고정출금 추가</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div id="fixedExpenseTable"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 지출입금 예정표 -->
+                    <div id="schedule-table" class="sub-section">
+                        <h4>📅 지출입금 예정표</h4>
+                        
+                        <div class="schedule-controls">
+                            <div class="month-selector">
+                                <label for="scheduleMonth">조회 월:</label>
+                                <input type="month" id="scheduleMonth">
+                                <button onclick="generateScheduleTable()" class="btn btn-secondary">조회</button>
+                            </div>
+                            <div class="schedule-summary">
+                                <div class="summary-item income">
+                                    <span class="label">총 입금예정:</span>
+                                    <span id="totalIncomeScheduled" class="amount">0원</span>
+                                </div>
+                                <div class="summary-item expense">
+                                    <span class="label">총 출금예정:</span>
+                                    <span id="totalExpenseScheduled" class="amount">0원</span>
+                                </div>
+                                <div class="summary-item balance">
+                                    <span class="label">예상 잔액:</span>
+                                    <span id="projectedBalance" class="amount">0원</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="schedule-table-container">
+                            <div id="scheduleTable">
+                                <!-- JavaScript에서 동적으로 생성 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 데이터 관리 섹션 -->
+        <div class="data-management-section">
+            <details>
+                <summary>📊 데이터 관리</summary>
+                <div class="data-management-content">
+                    <div class="data-actions">
+                        <button onclick="manager.exportData()" class="btn btn-success">💾 데이터 내보내기</button>
+                        <label class="btn btn-primary file-upload">
+                            📂 데이터 가져오기
+                            <input type="file" accept=".json" onchange="handleFileImport(this)" style="display: none;">
+                        </label>
+                        <button onclick="manager.restoreFromBackup(0)" class="btn btn-warning">⏮️ 최근 백업 복원</button>
+                    </div>
+                    <div class="data-info">
+                        <p><small>💡 정기적으로 데이터를 내보내기하여 백업하세요. 다른 기기에서 가져오기로 동기화할 수 있습니다.</small></p>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <!-- 파일 가져오기 처리 스크립트 -->
+    <script>
+    function handleFileImport(input) {
+        const file = input.files[0];
+        if (file) {
+            if (confirm('현재 데이터를 덮어쓰게 됩니다. 계속하시겠습니까?')) {
+                manager.importData(file);
+            }
+        }
+        input.value = ''; // 파일 선택 초기화
+    }
+    </script>
+
+    <script src="independent_account_script.js"></script>
+</body>
+</html>
